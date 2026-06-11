@@ -1,0 +1,42 @@
+name: Go Build Check
+
+on:
+  push:
+    branches:
+      - dev
+  pull_request:
+    branches:
+      - dev
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        go-version: ['1.25']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+          cache: true
+
+      - name: Verify dependencies
+        run: go mod tidy
+
+      - name: Download dependencies
+        run: go mod download
+      
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)"
+
+      - name: Build project
+        run: go build ./...
+
+      - name: Run tests
+        run: go test ./...
